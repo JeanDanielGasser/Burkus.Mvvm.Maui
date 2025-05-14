@@ -2,24 +2,22 @@
 
 public interface INavigationService
 {
-    #region Core navigation methods
+  #region Core navigation methods
 
     /// <summary>
     /// Push a new page onto the navigation stack.
     /// </summary>
-    /// <typeparam name="T">Type of Page</typeparam>
+    /// <typeparam name="T">Type of ViewvModel linked to the page</typeparam>
     /// <returns>A completed task</returns>
-    Task Push<T>()
-        where T : Page;
+    Task Push<T>() where T : class;
 
     /// <summary>
     /// Push a new page onto the navigation stack.
     /// </summary>
-    /// <typeparam name="T">Type of Page</typeparam>
+    /// <typeparam name="T">Type of ViewvModel linked to the page</typeparam>
     /// <param name="navigationParameters">Navigation parameters to pass</param>
     /// <returns>A completed task</returns>
-    Task Push<T>(NavigationParameters navigationParameters)
-        where T : Page;
+    Task Push<T>(NavigationParameters navigationParameters) where T : class;
 
     /// <summary>
     /// Pop the top page of the navigation stack.
@@ -67,36 +65,32 @@ public interface INavigationService
     /// <summary>
     /// Replace the top page of the stack with a new page.
     /// </summary>
-    /// <typeparam name="T">Type of Page</typeparam>
+    /// <typeparam name="T">Type of ViewvModel linked to the page</typeparam>
     /// <returns>A completed task</returns>
-    Task ReplaceTopPage<T>()
-        where T : Page;
+    Task ReplaceTopPage<T>() where T : class;
 
     /// <summary>
     /// Replace the top page of the stack with a new page.
     /// </summary>
-    /// <typeparam name="T">Type of Page</typeparam>
+    /// <typeparam name="T">Type of ViewvModel linked to the page</typeparam>
     /// <param name="navigationParameters">Navigation parameters to pass</param>
     /// <returns>A completed task</returns>
-    Task ReplaceTopPage<T>(NavigationParameters navigationParameters)
-        where T : Page;
+    Task ReplaceTopPage<T>(NavigationParameters navigationParameters) where T : class;
 
     /// <summary>
     /// Reset the navigation stack and push a new page.
     /// </summary>
-    /// <typeparam name="T">Type of Page</typeparam>
+    /// <typeparam name="T">Type of ViewvModel linked to the page</typeparam>
     /// <returns>A completed task</returns>
-    Task ResetStackAndPush<T>()
-        where T : Page;
+    Task ResetStackAndPush<T>() where T : class;
 
     /// <summary>
     /// Reset the navigation stack and push a new page.
     /// </summary>
-    /// <typeparam name="T">Type of Page</typeparam>
+    /// <typeparam name="T">Type of ViewvModel linked to the page</typeparam>
     /// <param name="navigationParameters">Navigation parameters to pass</param>
     /// <returns>A completed task</returns>
-    Task ResetStackAndPush<T>(NavigationParameters navigationParameters)
-        where T : Page;
+    Task ResetStackAndPush<T>(NavigationParameters navigationParameters) where T : class;
 
     #endregion Advanced navigation methods
 
@@ -143,16 +137,15 @@ public interface INavigationService
     /// <returns>A completed task</returns>
     Task Navigate(string uri, NavigationParameters navigationParameters);
 
-    #endregion URI navigation methods
+  #endregion URI navigation methods
 
-    #region Tab navigation methods
+  #region Tab navigation methods
 
     /// <summary>
     /// When within a <see cref="TabbedPage"/>, use this method to select a tab.
     /// </summary>
-    /// <typeparam name="T">Type of Page</typeparam>
-    void SelectTab<T>()
-        where T : Page;
+    /// <typeparam name="T">Type of ViewvModel linked to the page</typeparam>
+    void SelectTab<T>() where T : class;
 
     #endregion Tab navigation methods
 
@@ -167,9 +160,8 @@ public interface INavigationService
     /// <summary>
     /// When within a <see cref="FlyoutPage"/>, use this method to switch out the current detail page.
     /// </summary>
-    /// <typeparam name="T">Type of Page</typeparam>
-    void SwitchFlyoutDetail<T>()
-        where T : Page;
+    /// <typeparam name="T">Type of ViewvModel linked to the page</typeparam>
+    void SwitchFlyoutDetail<T>() where T : class;
 
     #endregion Flyout navigation methods
 }

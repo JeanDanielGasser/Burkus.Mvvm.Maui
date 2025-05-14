@@ -4,16 +4,16 @@ internal class NavigationService : INavigationService
 {
     #region Core navigation methods
 
-    public async Task Push<T>() where T : Page
+    public async Task Push<T>() where T : class
     {
         await Push<T>(new NavigationParameters());
     }
 
-    public async Task Push<T>(NavigationParameters navigationParameters) where T : Page
+    public async Task Push<T>(NavigationParameters navigationParameters) where T : class
     {
-        await HandleNavigation<T>(async () =>
+        await HandleNavigation(async () =>
             {
-                var pageToNavigateTo = ServiceResolver.Resolve<T>();
+                var pageToNavigateTo = ServiceResolver.ResolvePage<T>();
 
                 if (navigationParameters.UseModalNavigation)
                 {
@@ -34,7 +34,7 @@ internal class NavigationService : INavigationService
 
     public async Task Pop(NavigationParameters navigationParameters)
     {
-        await HandleNavigation<Page>(async () =>
+        await HandleNavigation(async () =>
             {
                 if (navigationParameters.UseModalNavigation)
                 {
@@ -55,7 +55,7 @@ internal class NavigationService : INavigationService
 
     public async Task PopToRoot(NavigationParameters navigationParameters)
     {
-        await HandleNavigation<Page>(async () =>
+        await HandleNavigation(async () =>
             {
                 await Application.Current.MainPage.Navigation.PopToRootAsync(navigationParameters.UseAnimatedNavigation);
             },
@@ -73,7 +73,7 @@ internal class NavigationService : INavigationService
 
     public async Task GoBack(NavigationParameters navigationParameters)
     {
-        await HandleNavigation<Page>(async () =>
+        await HandleNavigation(async () =>
             {
                 if (navigationParameters.UseModalNavigation)
                 {
@@ -96,18 +96,18 @@ internal class NavigationService : INavigationService
     }
 
     public async Task ReplaceTopPage<T>()
-        where T : Page
+        where T : class
     {
         await ReplaceTopPage<T>(new NavigationParameters());
     }
 
     public async Task ReplaceTopPage<T>(NavigationParameters navigationParameters)
-        where T : Page
+        where T : class
     {
-        await HandleNavigation<Page>(async () =>
+        await HandleNavigation(async () =>
             {
                 var navigation = Application.Current.MainPage.Navigation;
-                var pageToNavigateTo = ServiceResolver.Resolve<T>();
+                var pageToNavigateTo = ServiceResolver.ResolvePage<T>();
 
                 navigation.InsertPageBefore(pageToNavigateTo, navigation.NavigationStack.Last());
                 await navigation.PopAsync(navigationParameters.UseAnimatedNavigation);
@@ -116,18 +116,18 @@ internal class NavigationService : INavigationService
     }
 
     public async Task ResetStackAndPush<T>()
-        where T : Page
+        where T : class
     {
         await ResetStackAndPush<T>(new NavigationParameters());
     }
 
     public async Task ResetStackAndPush<T>(NavigationParameters navigationParameters)
-        where T : Page
+        where T : class
     {
-        await HandleNavigation<Page>(async () =>
+        await HandleNavigation(async () =>
             {
                 var navigation = Application.Current.MainPage.Navigation;
-                var pageToNavigateTo = ServiceResolver.Resolve<T>();
+                var pageToNavigateTo = ServiceResolver.ResolvePage<T>();
 
                 if (navigation.NavigationStack.Count > 0)
                 {
@@ -289,8 +289,7 @@ internal class NavigationService : INavigationService
 
     #region Internal implementation
 
-    private async Task HandleNavigation<T>(Func<Task> navigationAction, NavigationParameters navigationParameters)
-        where T : Page
+    private async Task HandleNavigation(Func<Task> navigationAction, NavigationParameters navigationParameters)
     {
         var fromBindingContext = MauiPageUtility.GetTopPageBindingContext();
 
@@ -360,8 +359,7 @@ internal class NavigationService : INavigationService
 
     #region Tab navigation methods
 
-    public void SelectTab<T>()
-        where T : Page
+    public void SelectTab<T>() where T : class
     {
         var topPage = MauiPageUtility.GetTopPage();
         var tabbedPage = FindVisibleTabbedPage(topPage);
@@ -374,19 +372,12 @@ internal class NavigationService : INavigationService
 
         foreach (var childPage in tabbedPage.Children)
         {
-            if (childPage.GetType() == typeof(T))
-            {
-                tabbedPage.CurrentPage = childPage;
-                return;
-            }
+            var l_pCurrent = childPage is NavigationPage l_npPage ? l_npPage.CurrentPage : childPage;
 
-            if (childPage is NavigationPage)
+            if ((l_pCurrent.GetType() == typeof(T)) || typeof(T).IsAssignableTo(l_pCurrent?.BindingContext?.GetType()))
             {
-                if (((NavigationPage)childPage).CurrentPage.GetType() == typeof(T))
-                {
-                    tabbedPage.CurrentPage = childPage;
-                    return;
-                }
+                tabbedPage.CurrentPage = l_pCurrent;
+                return;
             }
         }
     }
@@ -405,7 +396,7 @@ internal class NavigationService : INavigationService
     }
 
     public void SwitchFlyoutDetail<T>()
-        where T : Page
+        where T : class
     {
         var flyoutPage = MauiPageUtility.GetTopPage() as FlyoutPage;
 
@@ -415,7 +406,7 @@ internal class NavigationService : INavigationService
             return;
         }
 
-        var pageToNavigateTo = ServiceResolver.Resolve<T>();
+        var pageToNavigateTo = ServiceResolver.ResolvePage<T>();
 
         // wrap the detail in a NavigationPage
         flyoutPage.Detail = new NavigationPage(pageToNavigateTo);
