@@ -179,7 +179,7 @@ internal class NavigationService : INavigationService
 
             foreach (var page in navigation.NavigationStack)
             {
-                await LifecycleEventUtility.TriggerOnNavigatingFrom(page?.BindingContext, navigationParameters);
+                await LifecycleEventUtility.TriggerOnNavigatingFrom(MauiPageUtility.GetPageBindingContexts(page), navigationParameters);
             }
         }
 
@@ -195,7 +195,7 @@ internal class NavigationService : INavigationService
                     pagesToRemove.Add(pageToRemove);
 
                     await LifecycleEventUtility.TriggerOnNavigatingFrom(
-                        pageToRemove?.BindingContext,
+                        MauiPageUtility.GetPageBindingContexts(pageToRemove),
                         instructions[i].QueryParameters.MergeNavigationParameters(navigationParameters));
                 }
                 else
@@ -214,7 +214,7 @@ internal class NavigationService : INavigationService
                     }
 
                     await LifecycleEventUtility.TriggerOnNavigatedTo(
-                        pageToNavigateTo?.BindingContext,
+                        MauiPageUtility.GetPageBindingContexts(pageToNavigateTo),
                         pushNavigationParameters);
                 }
             }
@@ -230,7 +230,7 @@ internal class NavigationService : INavigationService
             {
                 navigation.RemovePage(pageToRemove);
                 await LifecycleEventUtility.TriggerOnNavigatedFrom(
-                    pageToRemove?.BindingContext,
+                    MauiPageUtility.GetPageBindingContexts(pageToRemove),
                     lastInstruction.QueryParameters.MergeNavigationParameters(navigationParameters));
             }
 
@@ -248,7 +248,7 @@ internal class NavigationService : INavigationService
             }
 
             await LifecycleEventUtility.TriggerOnNavigatedFrom(
-                pageToPop?.BindingContext,
+                MauiPageUtility.GetPageBindingContexts(pageToPop),
                 popNavigationParameters);
         }
         else
@@ -271,15 +271,16 @@ internal class NavigationService : INavigationService
             {
                 navigation.RemovePage(pageToRemove);
                 await LifecycleEventUtility.TriggerOnNavigatedFrom(
-                    pageToRemove?.BindingContext,
+                    MauiPageUtility.GetPageBindingContexts(pageToRemove),
                     pushNavigationParameters);
             }
         }
 
         var lastNavigationParameters = lastInstruction.QueryParameters.MergeNavigationParameters(navigationParameters);
 
-        var toBindingContext = MauiPageUtility.GetTopPageBindingContext();
-        await LifecycleEventUtility.TriggerOnNavigatedTo(toBindingContext, lastNavigationParameters);
+        var l_arobjToBindingContexts = MauiPageUtility.GetTopPageBindingContexts();
+        
+        await LifecycleEventUtility.TriggerOnNavigatedTo(l_arobjToBindingContexts, lastNavigationParameters);
 
         // if the SelectTab parameter is used, we will switch tab
         SelectTabFromParameters(lastNavigationParameters);
@@ -291,16 +292,16 @@ internal class NavigationService : INavigationService
 
     private async Task HandleNavigation(Func<Task> navigationAction, NavigationParameters navigationParameters)
     {
-        var fromBindingContext = MauiPageUtility.GetTopPageBindingContext();
+        var l_arobjFromBindingContext = MauiPageUtility.GetTopPageBindingContexts();
 
-        await LifecycleEventUtility.TriggerOnNavigatingFrom(fromBindingContext, navigationParameters);
+        await LifecycleEventUtility.TriggerOnNavigatingFrom(l_arobjFromBindingContext, navigationParameters);
 
         await navigationAction.Invoke();
 
-        await LifecycleEventUtility.TriggerOnNavigatedFrom(fromBindingContext, navigationParameters);
+        await LifecycleEventUtility.TriggerOnNavigatedFrom(l_arobjFromBindingContext, navigationParameters);
 
-        var toBindingContext = MauiPageUtility.GetTopPageBindingContext();
-        await LifecycleEventUtility.TriggerOnNavigatedTo(toBindingContext, navigationParameters);
+        var l_arobjToBindingContext = MauiPageUtility.GetTopPageBindingContexts();
+        await LifecycleEventUtility.TriggerOnNavigatedTo(l_arobjToBindingContext, navigationParameters);
 
         // if the SelectTab parameter is used, we will switch tab
         SelectTabFromParameters(navigationParameters);

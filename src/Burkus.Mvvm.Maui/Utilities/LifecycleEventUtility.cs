@@ -2,33 +2,36 @@
 
 internal static class LifecycleEventUtility
 {
-    internal static async Task TriggerOnNavigatingFrom(object bindingContext, NavigationParameters navigationParameters)
+    internal static async Task TriggerOnNavigatingFrom(IEnumerable<object> p_arobjBindingContexts, NavigationParameters navigationParameters)
     {
-        var navigatingFromViewModel = bindingContext as INavigatingEvents;
-
-        if (navigatingFromViewModel != null)
+        foreach(var l_objCurrent in p_arobjBindingContexts)
         {
-            await navigatingFromViewModel.OnNavigatingFrom(navigationParameters);
+            if (l_objCurrent is INavigatingEvents l_neNavigatingViewModel)
+            {
+                await l_neNavigatingViewModel.OnNavigatingFrom(navigationParameters);
+            }
         }
     }
 
-    internal static async Task TriggerOnNavigatedFrom(object bindingContext, NavigationParameters navigationParameters)
+    internal static async Task TriggerOnNavigatedFrom(IEnumerable<object> p_arobjBindingContexts, NavigationParameters navigationParameters)
     {
-        var navigatedFromViewModel = bindingContext as INavigatedEvents;
-
-        if (navigatedFromViewModel != null)
+        foreach (var l_objCurrent in p_arobjBindingContexts)
         {
-            await navigatedFromViewModel.OnNavigatedFrom(navigationParameters);
+            if (l_objCurrent is INavigatedEvents l_neNavigatingViewModel)
+            {
+                await l_neNavigatingViewModel.OnNavigatedFrom(navigationParameters);
+            }
         }
     }
 
-    internal static async Task TriggerOnNavigatedTo(object bindingContext, NavigationParameters navigationParameters)
+    internal static async Task TriggerOnNavigatedTo(IEnumerable<object> p_arobjBindingContexts, NavigationParameters navigationParameters)
     {
-        var navigatedToViewModel = bindingContext as INavigatedEvents;
-
-        if (navigatedToViewModel != null)
+        foreach (var l_objCurrent in p_arobjBindingContexts)
         {
-            await navigatedToViewModel.OnNavigatedTo(navigationParameters);
+            if (l_objCurrent is INavigatedEvents l_neNavigatingViewModel)
+            {
+                await l_neNavigatingViewModel.OnNavigatedTo(navigationParameters);
+            }
         }
     }
 }
