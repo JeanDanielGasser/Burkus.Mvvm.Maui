@@ -2,7 +2,7 @@
 
 public static class ServiceResolver
 {
-    private static Dictionary<Type, Type>? m_dicViewModelPageLinks;
+    private static Dictionary<Type, Type>? m_dicViewModelPageLinks = [];
 
     private static IServiceScope scope;
 
