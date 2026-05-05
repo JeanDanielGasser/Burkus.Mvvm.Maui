@@ -2,7 +2,7 @@
 
 public static class ServiceResolver
 {
-    private static Dictionary<Type, Type>? m_dicViewModelPageLinks = [];
+    private static Dictionary<string, Dictionary<Type, Type>> m_dicViewModelPageLinks = [];
 
     private static IServiceScope scope;
 
@@ -41,25 +41,41 @@ public static class ServiceResolver
         }
         else
         {
-            // Dictionnary has never been initialized : fills it with all the ViewModel/Page links stored at this point
-            if (m_dicViewModelPageLinks == null)
-            {
-                m_dicViewModelPageLinks = [];
+            var l_aAssembly = typeof(T).Assembly;
+            var l_strAssemblyName = l_aAssembly?.GetName().Name;
 
-                foreach (var l_tCurrent in typeof(T).Assembly.GetTypes())
+            if (string.IsNullOrEmpty(l_strAssemblyName)) 
+            {
+                throw new InvalidOperationException($"Assembly name for {typeof(T).Name} is null or empty.");
+            }
+
+            // Dictionnary has never been initialized : fills it with all the ViewModel/Page links stored at this point
+            if (!m_dicViewModelPageLinks.ContainsKey(l_strAssemblyName))
+            {
+                m_dicViewModelPageLinks.Add(l_strAssemblyName, []);
+
+                foreach (var l_tCurrent in l_aAssembly!.GetTypes())
                 {
+                    System.Diagnostics.Debug.WriteLine($"Scanning type for {l_tCurrent.Name} ViewModel link …");
+
                     if (!l_tCurrent.IsAssignableTo(typeof(Page))) continue;
+
+                    System.Diagnostics.Debug.WriteLine($"Looking for ViewModel of page: {l_tCurrent.Name}");
 
                     var l_pFromProvider = GetServiceProvider().GetService(l_tCurrent) as Page;
 
                     if(l_pFromProvider?.BindingContext == null) continue;
 
-                    m_dicViewModelPageLinks.Add(l_pFromProvider.BindingContext.GetType(), l_tCurrent);
+                    var l_tViewModelType = l_pFromProvider.BindingContext.GetType();
+
+                    System.Diagnostics.Debug.WriteLine($"Add link between ViewModel and Page: {l_tViewModelType.Name} -> {l_tCurrent.Name}");
+
+                    m_dicViewModelPageLinks[l_strAssemblyName].Add(l_tViewModelType, l_tCurrent);
                 }
             }
 
             // Find the ViewModel in the dictionary and return the Page
-            if (m_dicViewModelPageLinks.TryGetValue(typeof(T), out var l_tPage))
+            if (m_dicViewModelPageLinks[l_strAssemblyName].TryGetValue(typeof(T), out var l_tPage))
             {
                 return (GetServiceProvider().GetRequiredService(l_tPage) as Page)!;
             }
